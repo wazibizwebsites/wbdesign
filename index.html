@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WBDesign Agency | Beyond Digital</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-main: #f0f0f0;
+            --text-muted: #888;
+            --accent-glow: #6366f1;
+            --accent-secondary: #ec4899;
+            --font-display: 'Inter', sans-serif;
+            --cursor-size: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Hiding default cursor for custom one */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-display);
+            overflow-x: hidden;
+            width: 100vw;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: var(--cursor-size);
+            height: var(--cursor-size);
+            border: 1px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.active {
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            border-color: transparent;
+            opacity: 0.5;
+        }
+
+        /* Starfield Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .menu-btn {
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Section Styling */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10vw;
+            position: relative;
+        }
+
+        /* Typography & Special Headers */
+        h1, h2, h3 {
+            line-height: 1;
+        }
+
+        .hero-text {
+            font-size: clamp(3rem, 8vw, 10rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0; /* JS handles fade in */
+            transform: translateY(50px);
+        }
+
+        .hero-sub {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Parallax Floating Shapes */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-glow);
+            top: 10%;
+            right: -100px;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-secondary);
+            bottom: 20%;
+            left: -50px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            100% { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        /* Text Reveal on Scroll */
+        .reveal-text {
+            opacity: 0.1;
+            transition: opacity 0.1s;
+            font-size: clamp(2rem, 5vw, 4rem);
+            max-width: 800px;
+            font-weight: 600;
+        }
+
+        .highlight {
+            color: var(--accent-glow);
+        }
+
+        /* Work Grid */
+        .work-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 4rem;
+            width: 100%;
+            margin-top: 4rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: transform 0.1s;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+            z-index: 1;
+        }
+
+        .card-content {
+            z-index: 2;
+            transform: translateZ(20px); /* 3D pop effect */
+        }
+
+        .card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+        }
+
+        /* Marquee Text */
+        .marquee {
+            position: relative;
+            width: 100vw;
+            max-width: 100%;
+            height: 200px;
+            overflow-x: hidden;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+        }
+
+        .track {
+            position: absolute;
+            white-space: nowrap;
+            will-change: transform;
+            animation: marquee 20s linear infinite;
+        }
+
+        .track h2 {
+            font-size: 8rem;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+            display: inline-block;
+            margin-right: 4rem;
+        }
+
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Footer */
+        footer {
+            height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .cta-big {
+            font-size: clamp(2rem, 6vw, 6rem);
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+        
+        .cta-big:hover {
+            color: var(--accent-glow);
+        }
+
+        /* Smooth Scroll Helper */
+        html {
+            scroll-behavior: smooth;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Background Space Effect -->
+    <div id="canvas-container">
+        <canvas id="starfield"></canvas>
+    </div>
+
+    <nav>
+        <div class="logo hover-trigger">WBDesign.</div>
+        <div class="menu-btn hover-trigger">Menu</div>
+    </nav>
+
+    <!-- Parallax Blobs -->
+    <div class="shape shape-1" data-speed="2"></div>
+    <div class="shape shape-2" data-speed="-2"></div>
+
+    <!-- Hero Section -->
+    <section>
+        <div style="overflow: hidden;">
+            <h1 class="hero-text">We Build</h1>
+        </div>
+        <div style="overflow: hidden;">
+            <h1 class="hero-text" style="color: var(--accent-muted); -webkit-text-stroke: 1px #fff; -webkit-text-fill-color: transparent;">The Future.</h1>
+        </div>
+        <p class="hero-sub">
+            We don't just clear tickets or follow templates. We craft digital experiences that look good and actually work.
+        </p>
+    </section>
+
+    <!-- The "Manifesto" Section -->
+    <section>
+        <div class="reveal-text" id="manifesto">
+            The web is noisy. Everyone is shouting. To be heard, you don't need to shout louder. You need to be <span class="highlight">interesting</span>. You need design that hits hard and code that runs smooth. That's where we come in.
+        </div>
+    </section>
+
+    <!-- Moving Marquee -->
+    <div class="marquee">
+        <div class="track">
+            <h2>STRATEGY - DESIGN - DEVELOPMENT - LAUNCH - STRATEGY - DESIGN - DEVELOPMENT - LAUNCH -</h2>
+        </div>
+    </div>
+
+    <!-- Selected Work -->
+    <section id="work">
+        <div style="margin-bottom: 2rem;">
+            <h2>Selected Work</h2>
+        </div>
+        <div class="work-grid">
+            <div class="card hover-trigger">
+                <div class="card-content">
+                    <h3>Neon Fintech</h3>
+                    <p>Banking app overhaul</p>
+                </div>
+            </div>
+            <div class="card hover-trigger">
+                <div class="card-content">
+                    <h3>Orbit VR</h3>
+                    <p>Immersive brand landing</p>
+                </div>
+            </div>
+            <div class="card hover-trigger">
+                <div class="card-content">
+                    <h3>Mono Architecture</h3>
+                    <p>Minimalist portfolio</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">Ready to start?</p>
+        <a href="mailto:hello@wbdesign.com" class="cta-big hover-trigger" style="text-decoration: none; color: inherit;">hello@wbdesign.com</a>
+    </footer>
+
+    <script>
+        // 1. Custom Cursor Logic
+        const cursor = document.querySelector('.cursor');
+        const triggers = document.querySelectorAll('.hover-trigger');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        triggers.forEach(trigger => {
+            trigger.addEventListener('mouseenter', () => cursor.classList.add('active'));
+            trigger.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+        });
+
+        // 2. Starfield Canvas Effect
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let stars = [];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 200; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#ffffff';
+            
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Move stars up slowly
+                star.y -= star.speed;
+                if (star.y < 0) star.y = height;
+            });
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animateStars();
+
+        // 3. Hero Animation on Load
+        window.addEventListener('load', () => {
+            const lines = document.querySelectorAll('.hero-text');
+            const sub = document.querySelector('.hero-sub');
+            
+            lines.forEach((line, index) => {
+                setTimeout(() => {
+                    line.style.transition = 'all 1s ease-out';
+                    line.style.opacity = '1';
+                    line.style.transform = 'translateY(0)';
+                }, 200 * index);
+            });
+
+            setTimeout(() => {
+                sub.style.transition = 'all 1s ease-out';
+                sub.style.opacity = '1';
+                sub.style.transform = 'translateY(0)';
+            }, 800);
+        });
+
+        // 4. Scroll Reveal Text Effect
+        const manifesto = document.getElementById('manifesto');
+        
+        window.addEventListener('scroll', () => {
+            const rect = manifesto.getBoundingClientRect();
+            const viewHeight = window.innerHeight;
+            
+            // Calculate how much is visible (0 to 1)
+            let percentage = (viewHeight - rect.top) / (viewHeight / 1.5);
+            percentage = Math.min(Math.max(percentage, 0.1), 1);
+            
+            manifesto.style.opacity = percentage;
+            
+            // Parallax shapes movement
+            const scrolled = window.pageYOffset;
+            const shapes = document.querySelectorAll('.shape');
+            shapes.forEach(shape => {
+                const speed = shape.getAttribute('data-speed');
+                shape.style.transform = `translateY(${scrolled * speed * 0.1}px) scale(${1 + scrolled * 0.0005})`;
+            });
+        });
+
+        // 5. 3D Tilt Effect on Cards
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max rotation deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0) rotateY(0)`;
+            });
+        });
+
+    </script>
+</body>
+</html>
